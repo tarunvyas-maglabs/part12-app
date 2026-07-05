@@ -1,0 +1,30 @@
+services:
+  backend:
+    build: 
+      context: ./backend
+      dockerfile: dev.Dockerfile
+    volumes:
+      - ./backend:/usr/src/app
+    environment: 
+      - MONGODB_URI=${MONGODB_URI}
+      - TEST_MONGO_URI=${TEST_MONGODB_URI}
+      - SECRET=${SECRET}
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: dev.Dockerfile
+    volumes:
+      - ./frontend:/usr/src/app
+
+  nginx:
+    image: nginx:1.29
+    volumes: 
+      - ./nginx.dev.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - 8080:80
+    container_name: blog_dev_proxy
+    depends_on:
+      - backend
+      - frontend
+
